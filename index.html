@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; style-src-elem 'self' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net data:; img-src 'self' data: https:;">
+    <title>FlashCard Master - Spaced Repetition Learning</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <h1 class="app-title">📚 FlashCard Master</h1>
+                <div class="header-actions">
+                    <button class="btn-icon" data-action="theme" aria-label="Toggle theme">🌙</button>
+                    <button class="btn-icon" data-action="guide" aria-label="Open user guide">❓</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Home Screen -->
+            <section id="home-screen" class="screen active">
+                <div class="welcome-section">
+                    <h2>Welcome to FlashCard Master</h2>
+                    <p class="subtitle">Scientifically-proven spaced repetition for effective learning</p>
+                </div>
+
+                <div class="action-grid">
+                    <button class="action-card" data-action="create-deck">
+                        <span class="action-icon">➕</span>
+                        <h3>Create New Deck</h3>
+                        <p>Start a fresh flashcard deck</p>
+                    </button>
+                    <button class="action-card" data-action="import-bulk">
+                        <span class="action-icon">📥</span>
+                        <h3>Bulk Import</h3>
+                        <p>Paste Q&A text to auto-create cards</p>
+                    </button>
+                    <button class="action-card" data-action="view-decks">
+                        <span class="action-icon">📂</span>
+                        <h3>My Decks</h3>
+                        <p>Browse and study existing decks</p>
+                    </button>
+                </div>
+
+                <div class="stats-overview" id="stats-overview">
+                    <div class="stat-item">
+                        <span class="stat-value" id="total-decks">0</span>
+                        <span class="stat-label">Decks</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value" id="total-cards">0</span>
+                        <span class="stat-label">Cards</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value" id="due-today">0</span>
+                        <span class="stat-label">Due Today</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Create Deck Screen -->
+            <section id="create-deck-screen" class="screen">
+                <div class="screen-header">
+                    <button class="btn-back" data-action="back-home">← Back</button>
+                    <h2>Create New Deck</h2>
+                </div>
+
+                <form class="deck-form" id="deck-form">
+                    <div class="form-group">
+                        <label for="deck-name">Deck Name</label>
+                        <input type="text" id="deck-name" class="form-input" placeholder="e.g., Spanish Vocabulary" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="deck-description">Description (optional)</label>
+                        <textarea id="deck-description" class="form-textarea" rows="3" placeholder="What will you learn with this deck?"></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary">Create Deck 🚀</button>
+                </form>
+            </section>
+
+            <!-- Bulk Import Screen -->
+            <section id="import-screen" class="screen">
+                <div class="screen-header">
+                    <button class="btn-back" data-action="back-home">← Back</button>
+                    <h2>Bulk Import Flashcards</h2>
+                </div>
+
+                <div class="import-instructions">
+                    <h3>Supported Formats:</h3>
+                    <ul>
+                        <li><strong>Q: A:</strong> Q: What is gravity? A: Force that attracts objects</li>
+                        <li><strong>Question - Answer:</strong> Question - Define photosynthesis | Answer - Process plants use to make food</li>
+                        <li><strong>Delimiter:</strong> Term ### Definition @@@ Next Term ### Next Definition</li>
+                    </ul>
+                </div>
+
+                <div class="sample-downloads">
+                    <h3>📥 Download Sample Files</h3>
+                    <p>Not sure how to format your content? Download these examples:</p>
+                    <div class="sample-grid">
+                        <button class="sample-btn" data-sample="biology">
+                            🧬 Biology (Q: A: format)
+                        </button>
+                        <button class="sample-btn" data-sample="spanish">
+                            🇪🇸 Spanish (Question | Answer)
+                        </button>
+                        <button class="sample-btn" data-sample="math">
+                            ➗ Math (### @@@ delimiter)
+                        </button>
+                        <button class="sample-btn" data-sample="csv">
+                            📊 CSV Template
+                        </button>
+                    </div>
+                </div>
+
+                <form class="import-form" id="import-form">
+                    <div class="form-group">
+                        <label for="import-deck-name">Deck Name</label>
+                        <input type="text" id="import-deck-name" class="form-input" placeholder="e.g., Biology Midterm" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="import-text">Paste Your Q&A Content</label>
+                        <textarea id="import-text" class="form-textarea" rows="12" placeholder="Paste your questions and answers here..."></textarea>
+                    </div>
+                    <div class="csv-upload-section">
+                        <h4>Or Upload CSV File</h4>
+                        <input type="file" id="csv-file-input" accept=".csv,.txt" style="display:none;">
+                        <button type="button" class="btn-secondary" onclick="document.getElementById('csv-file-input').click()">
+                            Choose File 📁
+                        </button>
+                        <span id="csv-filename" class="file-name"></span>
+                    </div>
+                    <div class="import-actions">
+                        <button type="submit" class="btn-primary">Import Cards 📥</button>
+                        <span class="import-preview" id="import-preview"></span>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Deck List Screen -->
+            <section id="decks-screen" class="screen">
+                <div class="screen-header">
+                    <button class="btn-back" data-action="back-home">← Back</button>
+                    <h2>My Decks</h2>
+                </div>
+
+                <div class="decks-list" id="decks-list">
+                    <!-- Decks will be rendered here -->
+                </div>
+            </section>
+
+            <!-- Deck Detail Screen -->
+            <section id="deck-detail-screen" class="screen">
+                <div class="screen-header">
+                    <button class="btn-back" data-action="back-decks">← All Decks</button>
+                    <h2 id="deck-detail-title"></h2>
+                </div>
+
+                <div class="deck-actions">
+                    <button class="btn-primary" data-action="study-deck">Study Now 🎯</button>
+                    <button class="btn-secondary" data-action="add-card">Add Card ➕</button>
+                    <button class="btn-secondary" data-action="export-deck">Export CSV 💾</button>
+                    <button class="btn-danger" data-action="delete-deck">Delete Deck 🗑️</button>
+                </div>
+
+                <div class="deck-stats">
+                    <div class="stat-card">
+                        <span class="stat-number" id="deck-total-cards">0</span>
+                        <span class="stat-text">Total Cards</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number" id="deck-due-cards">0</span>
+                        <span class="stat-text">Due Today</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number" id="deck-mastered">0</span>
+                        <span class="stat-text">Mastered</span>
+                    </div>
+                </div>
+
+                <div class="cards-list" id="cards-list">
+                    <!-- Cards will be rendered here -->
+                </div>
+            </section>
+
+            <!-- Study Screen -->
+            <section id="study-screen" class="screen">
+                <div class="screen-header">
+                    <button class="btn-back" data-action="exit-study">Exit Study</button>
+                    <div class="study-progress">
+                        <span id="study-counter">0/0</span>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progress-fill"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="study-mode-selector" id="mode-selector">
+                    <h3>Select Study Mode</h3>
+                    <div class="mode-grid">
+                        <button class="mode-card" data-mode="classic">
+                            <span class="mode-icon">🔄</span>
+                            <h4>Classic Flip</h4>
+                            <p>Traditional flashcard flip</p>
+                        </button>
+                        <button class="mode-card" data-mode="mcq">
+                            <span class="mode-icon">✅</span>
+                            <h4>Multiple Choice</h4>
+                            <p>Select the correct answer</p>
+                        </button>
+                        <button class="mode-card" data-mode="type">
+                            <span class="mode-icon">⌨️</span>
+                            <h4>Type Answer</h4>
+                            <p>Active recall typing</p>
+                        </button>
+                        <button class="mode-card" data-mode="shuffle">
+                            <span class="mode-icon">🎲</span>
+                            <h4>Random Shuffle</h4>
+                            <p>Mix all modes randomly</p>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="study-container" id="study-container" style="display: none;">
+                    <div class="flashcard" id="flashcard">
+                        <div class="card-face card-front" id="card-front">
+                            <div class="card-content"></div>
+                        </div>
+                        <div class="card-face card-back" id="card-back">
+                            <div class="card-content"></div>
+                        </div>
+                    </div>
+
+                    <div class="study-controls" id="study-controls">
+                        <!-- Controls rendered dynamically based on mode -->
+                    </div>
+                </div>
+
+                <div class="study-complete" id="study-complete" style="display: none;">
+                    <div class="completion-message">
+                        <span class="completion-icon">🎉</span>
+                        <h2>Session Complete!</h2>
+                        <div class="session-stats">
+                            <div class="session-stat">
+                                <span class="stat-label">Cards Reviewed</span>
+                                <span class="stat-value" id="session-total">0</span>
+                            </div>
+                            <div class="session-stat">
+                                <span class="stat-label">Correct</span>
+                                <span class="stat-value correct" id="session-correct">0</span>
+                            </div>
+                            <div class="session-stat">
+                                <span class="stat-label">Accuracy</span>
+                                <span class="stat-value" id="session-accuracy">0%</span>
+                            </div>
+                        </div>
+                        <button class="btn-primary" data-action="finish-study">Done</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Add/Edit Card Modal -->
+            <dialog id="card-modal" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 id="modal-title">Add Card</h3>
+                        <button class="modal-close" data-action="close-modal">✕</button>
+                    </div>
+                    <form class="card-form" id="card-form">
+                        <div class="form-group">
+                            <label for="card-question">Question (Front)</label>
+                            <textarea id="card-question" class="form-textarea" rows="4" placeholder="Enter question... Supports markdown and LaTeX: $x^2$" required></textarea>
+                            <span class="form-hint">Tip: Use **bold**, *italic*, or LaTeX $...$ for math</span>
+                        </div>
+                        <div class="form-group">
+                            <label for="card-answer">Answer (Back)</label>
+                            <textarea id="card-answer" class="form-textarea" rows="4" placeholder="Enter answer..." required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="card-image">Image URL (optional)</label>
+                            <input type="url" id="card-image" class="form-input" placeholder="https://example.com/image.jpg">
+                        </div>
+                        <div class="modal-actions">
+                            <button type="button" class="btn-secondary" data-action="close-modal">Cancel</button>
+                            <button type="submit" class="btn-primary">Save Card</button>
+                        </div>
+                    </form>
+                </div>
+            </dialog>
+
+            <!-- User Guide Modal -->
+            <dialog id="guide-modal" class="modal">
+                <div class="modal-content guide-content">
+                    <div class="modal-header">
+                        <h3>How to Use FlashCard Master</h3>
+                        <button class="modal-close" data-action="close-guide">✕</button>
+                    </div>
+                    <div class="guide-sections">
+                        <div class="guide-section">
+                            <h4>📥 Getting Started</h4>
+                            <ol>
+                                <li><strong>Create a Deck:</strong> Click "Create New Deck" and give it a name</li>
+                                <li><strong>Add Cards:</strong> Use "Add Card" to manually create flashcards, or use "Bulk Import" to paste multiple Q&A pairs at once</li>
+                                <li><strong>Study:</strong> Click "Study Now" to begin your learning session</li>
+                            </ol>
+                        </div>
+                        <div class="guide-section">
+                            <h4>🎯 Study Modes</h4>
+                            <ul>
+                                <li><strong>Classic Flip:</strong> Click to flip the card and reveal the answer</li>
+                                <li><strong>Multiple Choice:</strong> Select the correct answer from 4 options</li>
+                                <li><strong>Type Answer:</strong> Type the answer for active recall practice</li>
+                                <li><strong>Random Shuffle:</strong> Experience a mix of all study modes</li>
+                            </ul>
+                        </div>
+                        <div class="guide-section">
+                            <h4>🧠 Spaced Repetition</h4>
+                            <p>The app uses a scientifically-proven spaced repetition algorithm:</p>
+                            <ul>
+                                <li><strong>Hard:</strong> Card appears again soon (struggling)</li>
+                                <li><strong>Good:</strong> Normal interval (moderate recall)</li>
+                                <li><strong>Easy:</strong> Longer interval (strong recall)</li>
+                            </ul>
+                            <p>Cards you struggle with appear more frequently, while mastered cards appear less often, optimizing your study time.</p>
+                        </div>
+                        <div class="guide-section">
+                            <h4>✏️ Rich Content</h4>
+                            <p>Flashcards support:</p>
+                            <ul>
+                                <li><strong>Markdown:</strong> **bold**, *italic*, lists</li>
+                                <li><strong>LaTeX Math:</strong> Wrap in $ for inline ($x^2$) or $$ for display ($$\frac{a}{b}$$)</li>
+                                <li><strong>Images:</strong> Add image URLs in the card form</li>
+                            </ul>
+                        </div>
+                        <div class="guide-section">
+                            <h4>📤 Import Format Examples</h4>
+                            <code>Q: What is HTML? A: HyperText Markup Language</code><br>
+                            <code>Question - Define CSS | Answer - Cascading Style Sheets</code><br>
+                            <code>Term ### Definition @@@ Next ### Definition</code>
+                        </div>
+                    </div>
+                    <button class="btn-primary" data-action="close-guide">Got it! 👍</button>
+                </div>
+            </dialog>
+        </main>
+
+        <!-- Toast Notifications -->
+        <div id="toast-container" class="toast-container"></div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
